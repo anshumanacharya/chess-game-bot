@@ -1,0 +1,25 @@
+name: Rebuild chess game Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.CHESS_PAGES_DISPATCH_TOKEN }}
+    steps:
+      - name: Trigger the Pages workflow
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Configure the CHESS_PAGES_DISPATCH_TOKEN Actions secret in this repository."
+            exit 1
+          fi
+          gh api --method POST \
+            repos/anshumanacharya/chess-game-/actions/workflows/deploy-pages.yml/dispatches \
+            -f ref=main
